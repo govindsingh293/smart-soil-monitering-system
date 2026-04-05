@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Soil Monitoring System</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #e8f5e9;
+      text-align: center;
+    }
+
+    h1 {
+      color: green;
+    }
+
+    .container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 15px;
+      border-radius: 10px;
+      width: 200px;
+      box-shadow: 0px 0px 10px gray;
+    }
+
+    select, button {
+      padding: 10px;
+      margin: 10px;
+    }
+
+    canvas {
+      width: 90% !important;
+      max-width: 600px;
+      margin: 20px auto;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🌱 Smart Soil Monitoring System</h1>
+
+<div class="container">
+  <div class="card">
+    <h3>Moisture</h3>
+    <p id="moisture">-- %</p>
+  </div>
+
+  <div class="card">
+    <h3>pH Value</h3>
+    <p id="ph">--</p>
+  </div>
+
+  <div class="card">
+    <h3>Temperature</h3>
+    <p id="temp">-- °C</p>
+  </div>
+</div>
+
+<h2>🌾 Fertilizer Recommendation</h2>
+<p id="fertilizer">---</p>
+
+<h2>🌍 Region Based Recommendation</h2>
+
+<select id="region">
+  <option value="">Select Region</option>
+  <option value="north">North India</option>
+  <option value="south">South India</option>
+  <option value="east">East India</option>
+  <option value="west">West India</option>
+</select>
+
+<button onclick="recommendCrop()">Get Recommendation</button>
+
+<p id="crop"></p>
+
+<!-- Graphs -->
+<canvas id="moistureChart"></canvas>
+<canvas id="phChart"></canvas>
+<canvas id="tempChart"></canvas>
+
+<script>
+  let moistureData = [];
+  let phData = [];
+  let tempData = [];
+  let labels = [];
+
+  function generateData() {
+    let moisture = Math.floor(Math.random() * 100);
+    let ph = (Math.random() * 14).toFixed(2);
+    let temp = Math.floor(Math.random() * 40);
+
+    document.getElementById("moisture").innerText = moisture + " %";
+    document.getElementById("ph").innerText = ph;
+    document.getElementById("temp").innerText = temp + " °C";
+
+    labels.push("");
+    moistureData.push(moisture);
+    phData.push(ph);
+    tempData.push(temp);
+
+    updateCharts();
+
+    suggestFertilizer(moisture, ph, temp);
+  }
+
+  function suggestFertilizer(m, p, t) {
+    let result = "";
+
+    if (m < 30) result += "Add Organic Compost, ";
+    if (p < 6) result += "Add Lime (Increase pH), ";
+    if (p > 8) result += "Add Sulfur (Decrease pH), ";
+    if (t > 35) result += "Use Cooling Irrigation, ";
+
+    if (result === "") result = "Soil is Healthy 👍";
+
+    document.getElementById("fertilizer").innerText = result;
+  }
+
+  function recommendCrop() {
+    let region = document.getElementById("region").value;
+    let text = "";
+
+    if (region === "north") {
+      text = "🌾 Wheat, Mustard | Fertilizer: Urea, DAP";
+    } 
+    else if (region === "south") {
+      text = "🌾 Rice, Coconut | Fertilizer: NPK, Potash";
+    } 
+    else if (region === "east") {
+      text = "🌾 Rice, Jute | Fertilizer: Nitrogen-rich";
+    } 
+    else if (region === "west") {
+      text = "🌾 Cotton, Groundnut | Fertilizer: Phosphorus";
+    } 
+    else {
+      text = "Please select a region";
+    }
+
+    document.getElementById("crop").innerText = text;
+  }
+
+  // Charts
+  let moistureChart = new Chart(document.getElementById("moistureChart"), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Moisture',
+        data: moistureData,
+        borderColor: 'blue',
+        fill: false
+      }]
+    }
+  });
+
+  let phChart = new Chart(document.getElementById("phChart"), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'pH',
+        data: phData,
+        borderColor: 'green',
+        fill: false
+      }]
+    }
+  });
+
+  let tempChart = new Chart(document.getElementById("tempChart"), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Temperature',
+        data: tempData,
+        borderColor: 'red',
+        fill: false
+      }]
+    }
+  });
+
+  function updateCharts() {
+    moistureChart.update();
+    phChart.update();
+    tempChart.update();
+  }
+
+  // Auto update every 3 seconds
+  setInterval(generateData, 3000);
+
+</script>
+
+</body>
+</html>
